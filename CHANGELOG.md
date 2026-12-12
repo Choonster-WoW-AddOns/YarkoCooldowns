@@ -1,3 +1,11 @@
+## 4.7
+- Update to support secret restrictions added in 12.0.0
+- Update to support 12.0.1 hotfix cooldown changes
+- Bump TOC Interface version to 12.0.7
+- Partially restore scaling functionality
+  - Text will be scaled based on action button width and action button effective scale (only for Bartender), but not remaining duration or text width
+- Publish packaged AddOn as build artifact
+
 ## 4.6
 - Allow disabling cooldown count for WeakAuras icons
 
