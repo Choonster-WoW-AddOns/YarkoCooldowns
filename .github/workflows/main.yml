@@ -35,8 +35,6 @@ jobs:
       - name: Package and release
         uses: BigWigsMods/packager@master
 
-      - run: ls -aR ./.release/Cooldowns-*.zip
-
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v6
         with:
