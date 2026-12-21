@@ -3,13 +3,13 @@ YarkoCooldowns = {}
 --@debug@
 --- @class YarkoCooldownsCounter : Frame
 --- @field duration LuaDurationObject?
---- @field cooldown Cooldown
+--- @field cooldown ExtendedCooldown
 --- @field bt4Frame Frame?
 --- @field filtername string
---- @field flag boolean
---- @field oldflag boolean
 --- @field textMain FontString
 --- @field textAlternate FontString
+--- @field durationTextBindingMain DurationTextBinding
+--- @field durationTextBindingAlternate DurationTextBinding
 --- @field displayedPassiveCooldownSpellIDWarning boolean?
 --- @field displayedParentWidthWarning boolean?
 --- @field displayedParentAlphaWarning boolean?
@@ -20,14 +20,23 @@ YarkoCooldowns = {}
 --- @field chargeCooldown? Cooldown
 --- @field lossOfControlCooldown? Cooldown
 
-if false then
-	--- @enum Enum.NumericRuleFormatRounding
-	Enum.NumericRuleFormatRounding = {
-		Nearest = 0,
-		Up = 1,
-		Down = 2,
-	}
+---@class ExtendedCooldown : Cooldown
+---@field noCooldownCount boolean?
 
+-- TODO: Remove these definitions when the WoW Lua Language Server extension adds them
+
+--- @class DurationTextBinding
+--- @field Copy fun(self: DurationTextBinding): DurationTextBinding
+--- @field Disable fun(self: DurationTextBinding)
+--- @field Enable fun(self: DurationTextBinding)
+--- @field SetDuration fun(self: DurationTextBinding, duration: DurationObject)
+--- @field SetExpiredText fun(self: DurationTextBinding, text: string?)
+--- @field SetFontString fun(self: DurationTextBinding, fontString: FontString)
+--- @field SetFormatter fun(self: DurationTextBinding, formatter: NumericFormatter)
+--- @field SetTextColorCurve fun(self: DurationTextBinding, curve: LuaColorCurveObject, property: DurationTextBindingProperty)
+--- @field SetZeroDurationText fun(self: DurationTextBinding, text: string?)
+
+if false then
 	--- DebugLog API
 	DLAPI = { ---@diagnostic disable-line: create-global
 		---
@@ -35,6 +44,9 @@ if false then
 		---@param ... string
 		DebugLog = function (addonName, ...) end
 	}
+
+	--- @type CheckButton
+	ActionButton1 = nil ---@diagnostic disable-line: create-global
 end
 --@end-debug@
 
@@ -289,20 +301,20 @@ function YarkoCooldowns.GetCooldownDuration(self, frame)
 end
 
 ---
----@param self Cooldown
-function YarkoCooldowns.SetCooldown(self --[[, start, duration, modRate]])
+---@param self ExtendedCooldown
+function YarkoCooldowns.SetCooldown(self)
 	--@alpha@
 	-- debugprint("YarkoCooldowns.SetCooldown", self:GetName(), start, duration, modRate)
 	--@end-alpha@
 
-	if not self.noCooldownCount --[[and start > 0]] then
-		YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, (duration > 0 and duration < 1 and 0) or 1]])
+	if not self.noCooldownCount then
+		YarkoCooldowns.StartCooldown(self)
 	end
 end
 
 ---
----@param self Cooldown
-function YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, enable ]])
+---@param self ExtendedCooldown
+function YarkoCooldowns.StartCooldown(self)
 	--@alpha@
 	-- debugprint("YarkoCooldowns.StartCooldown", self:GetName(), start, duration, modRate)
 	--@end-alpha@
@@ -340,6 +352,18 @@ function YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, enabl
 			frame = CreateFrame("Frame", name, not bt4Frame and self or nil, "YarkoCooldowns_CounterTemplate") --[[@as YarkoCooldownsCounter]]
 			frame:SetPoint("CENTER", parent, "CENTER")
 
+			local durationTextBindingMain = C_DurationUtil.CreateDurationTextBinding() --[[@as DurationTextBinding]]
+			durationTextBindingMain:SetFontString(frame.textMain)
+			durationTextBindingMain:SetFormatter(CooldownFormatter)
+			durationTextBindingMain:SetExpiredText("")
+			durationTextBindingMain:SetZeroDurationText("")
+
+			local durationTextBindingAlternate = durationTextBindingMain:Copy()
+			durationTextBindingAlternate:SetFontString(frame.textAlternate)
+
+			frame.durationTextBindingMain = durationTextBindingMain
+			frame.durationTextBindingAlternate = durationTextBindingAlternate
+
 			--@alpha@
 			debugLog("Created frame %s for %s", name or "<no name>", parentName or tostring(parent))
 
@@ -363,10 +387,6 @@ function YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, enabl
 
 			frame:SetFrameLevel(self:GetFrameLevel() + 5)
 
-			self:HookScript("OnShow", function (_) YarkoCooldowns.CooldownFrames[self]:Show() end)
-			self:HookScript("OnHide", function (_) YarkoCooldowns.CooldownFrames[self]:Hide() end)
-			self:HookScript("OnCooldownDone", function (_) YarkoCooldowns.ClearCooldown(self) end)
-
 			YarkoCooldowns.UpdateFont(frame)
 			frame:Show()
 
@@ -378,21 +398,79 @@ function YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, enabl
 		end
 
 		frame.duration = YarkoCooldowns.GetCooldownDuration(parent, frame)
-		-- frame.start = start
-		-- frame.duration = duration
-		-- frame.enable = enable
-		frame.flag = false
 
 		ActiveCounters[self] = frame
+
+		local parentFrame = frame.filtername
+
+		if parentFrame and not YarkoCooldowns_SavedVars.ParentFrames[parentFrame] then
+			YarkoCooldowns_SavedVars.ParentFrames[parentFrame] = "Y"
+		end
+
+		local parentWidth = parent:GetWidth()
+		local parentAlpha = parent:GetEffectiveAlpha()
+		local isVisible = self:IsVisible()
+
+		if (not canaccessvalue(parentWidth) -- If the parent button's width is secret, ignore the size check
+				or YarkoCooldowns.Round(parentWidth) * parent:GetEffectiveScale() / UIParent:GetScale() >= YarkoCooldowns_SavedVars.Size)
+			and not self.noCooldownCount
+			and (not canaccessvalue(isVisible) or isVisible)
+			and (not canaccessvalue(parentAlpha) or parentAlpha > 0) -- If the parent button's alpha is secret, ignore the alpha check
+			and (not parentFrame or YarkoCooldowns_SavedVars.ParentFrames[parentFrame] ~= "N")
+		then
+			--@alpha@
+			if not frame.displayedParentWidthWarning and not canaccessvalue(parentWidth) then
+				frame.displayedParentWidthWarning = true
+
+				debugLog(
+					"OnUpdate - Parent width is secret - name: %s, parentWidth: %s",
+					frame:GetName() or "<no name>", parentWidth
+				)
+			end
+
+			if not frame.displayedParentAlphaWarning and not canaccessvalue(parentAlpha) then
+				frame.displayedParentAlphaWarning = true
+
+				debugLog(
+					"OnUpdate - Parent alpha is secret - name: %s, parentAlpha: %s",
+					frame:GetName() or "<no name>", parentAlpha
+				)
+			end
+			--@end-alpha@
+
+			frame:SetScale(
+				Scales[ 2 --[[ length ]] ] * parent:GetWidth() / ActionButton1:GetWidth()
+				* (frame.bt4Frame and parent:GetEffectiveScale() or 1)
+				* (0.8 --[[ #line2 > 0 and length == 2 and 0.8 or 1 ]])
+			-- [[ * (timeLeft <= 2 and YarkoCooldowns_SavedVars.BelowTwo == "Y" and 0.95 or 1) ]]
+			)
+
+			frame.textMain:SetPoint("CENTER", frame, "CENTER", --[[ x ]] 2, -3)
+			frame.textAlternate:SetPoint("CENTER", frame, "CENTER", --[[ x ]] 2, -3)
+
+			if frame.duration then
+				frame.durationTextBindingMain:SetDuration(frame.duration)
+				frame.durationTextBindingAlternate:SetDuration(frame.duration)
+
+				frame.durationTextBindingMain:Enable()
+				frame.durationTextBindingAlternate:Enable()
+			else
+				YarkoCooldowns.ClearCooldown(self)
+			end
+		else
+			YarkoCooldowns.ClearCooldown(self)
+		end
 	end
 end
 
 ---
----@param self Cooldown
+---@param self ExtendedCooldown
 function YarkoCooldowns.ClearCooldown(self)
 	-- print("YarkoCooldowns.ClearCooldown", self:GetName(), ActiveCounters[self])
 	if ActiveCounters[self] then
 		ActiveCounters[self].duration = nil
+		ActiveCounters[self].durationTextBindingMain:Disable()
+		ActiveCounters[self].durationTextBindingAlternate:Disable()
 		ActiveCounters[self].textMain:SetText("")
 		ActiveCounters[self].textAlternate:SetText("")
 		ActiveCounters[self] = nil
@@ -415,145 +493,21 @@ function YarkoCooldowns.OnUpdate(_, elapsed)
 				local counterTextMain = frame.textMain
 				local counterTextAlternate = frame.textAlternate
 
-				if --[[ timeLeft > 0 and frame.enable > 0]] true then
-					local parent = cooldown:GetParent()
-					local parentFrame = frame.filtername
+				if UseAlternateColorBelowThreshold then
+					local mainAlpha = frame.duration:EvaluateRemainingDuration(MainTextAlphaCurve) --[[@as number]]
+					local alternateAlpha = frame.duration:EvaluateRemainingDuration(AlternateTextAlphaCurve) --[[@as number]]
 
-					if parentFrame and not YarkoCooldowns_SavedVars.ParentFrames[parentFrame] then
-						YarkoCooldowns_SavedVars.ParentFrames[parentFrame] = "Y"
-					end
+					counterTextMain:SetAlpha(mainAlpha)
+					counterTextAlternate:SetAlpha(alternateAlpha)
 
-					local parentWidth = parent:GetWidth()
-					local parentAlpha = parent:GetEffectiveAlpha()
-
-					if (not canaccessvalue(parentWidth) -- If the parent button's width is secret, ignore the size check
-							or YarkoCooldowns.Round(parentWidth) * parent:GetEffectiveScale() / UIParent:GetScale() >= YarkoCooldowns_SavedVars.Size)
-						and not cooldown.noCooldownCount
-						and cooldown:IsVisible() and (not canaccessvalue(parentAlpha) or parentAlpha > 0) -- If the parent button's alpha is secret, ignore the alpha check
-						and (not parentFrame or YarkoCooldowns_SavedVars.ParentFrames[parentFrame] ~= "N")
-					then
-						--@alpha@
-						if not frame.displayedParentWidthWarning and not canaccessvalue(parentWidth) then
-							frame.displayedParentWidthWarning = true
-
-							debugLog(
-								"OnUpdate - Parent width is secret - name: %s, parentWidth: %s",
-								frame:GetName() or "<no name>", parentWidth
-							)
-						end
-
-						if not frame.displayedParentAlphaWarning and not canaccessvalue(parentAlpha) then
-							frame.displayedParentAlphaWarning = true
-
-							debugLog(
-								"OnUpdate - Parent alpha is secret - name: %s, parentAlpha: %s",
-								frame:GetName() or "<no name>", parentAlpha
-							)
-						end
-						--@end-alpha@
-
-						-- May be secret
-						local text = frame.duration:FormatRemainingDuration(CooldownFormatter)
-
-						-- if timeLeft > 3600 then
-						-- 	line1 = YarkoCooldowns_SavedVars.Tenths == "Y"
-						-- 		and YarkoCooldowns.TrimZeros(("%.1f"):format((timeLeft + 180) / 3600))
-						-- 		or ("%d"):format(ceil(timeLeft / 3600))
-						-- 	line2 = "h"
-						-- elseif timeLeft > YarkoCooldowns_SavedVars.Seconds then
-						-- 	line1 = ((YarkoCooldowns_SavedVars.Tenths == "Y"
-						-- 			and YarkoCooldowns.TrimZeros(("%.1f"):format((timeLeft + 3) / 60)))
-						-- 		or ("%d"):format(ceil(timeLeft / 60)))
-						-- 	line2 = "m"
-						-- else
-						-- 	line1 = ((timeLeft <= 2 and YarkoCooldowns_SavedVars.BelowTwo == "Y"
-						-- 			and ("%.1f"):format(timeLeft + 0.05))
-						-- 		or ("%d"):format(ceil(timeLeft)))
-						-- 	line2 = ""
-						-- end
-
-						-- length = #line1
-
-						-- if #line2 > 0 and length == 1 then
-						-- 	line1 = line1 .. line2
-						-- 	line2 = ""
-						-- 	length = length + 1
-						-- end
-
-						if --[[ line1 ~= counterText1:GetText() or line2 ~= counterText2:GetText() ]] true then
-							-- if length > 4 then
-							-- 	length = 4
-							-- end
-
-							frame:SetScale(
-								Scales[ 2 --[[ length ]] ] * parent:GetWidth() / ActionButton1:GetWidth()
-								* (frame.bt4Frame and parent:GetEffectiveScale() or 1)
-								* (0.8 --[[ #line2 > 0 and length == 2 and 0.8 or 1 ]])
-							-- [[ * (timeLeft <= 2 and YarkoCooldowns_SavedVars.BelowTwo == "Y" and 0.95 or 1) ]]
-							)
-
-							-- counterText1:ClearAllPoints()
-
-							-- local x = length == 4 and 4 or 2
-
-							if --[[ #line2 < 1 ]] true then
-								counterTextMain:SetPoint("CENTER", frame, "CENTER", --[[ x ]] 2, -3)
-								counterTextAlternate:SetPoint("CENTER", frame, "CENTER", --[[ x ]] 2, -3)
-							else
-								-- counterText1:SetPoint("BOTTOM", frame, "TOP", x, -23)
-							end
-
-							counterTextMain:SetText(text)
-							counterTextAlternate:SetText(text)
-							-- counterText2:SetText(line2)
-						end
-
-						-- if timeLeft <= YarkoCooldowns_SavedVars.FlashSeconds and YarkoCooldowns_SavedVars.Flash == "Y" then
-						-- 	if YarkoCooldowns_SavedVars.Alternate == 1 then
-						-- 		frame.flag = FlashFlag
-						-- 	else
-						-- 		if not frame.flag then
-						-- 			frame.flag = true
-						-- 			frame.oldflag = false
-						-- 		end
-						-- 	end
-						-- else
-						-- 	if frame.flag then
-						-- 		frame.flag = false
-						-- 		frame.oldflag = true
-						-- 	end
-						-- end
-
-						-- if frame.flag ~= frame.oldflag then
-						-- 	YarkoCooldowns.SetCounterColor(counterText1, frame.flag)
-						-- 	YarkoCooldowns.SetCounterColor(counterText2, frame.flag)
-						-- 	frame.oldflag = frame.flag
-						-- end
-
-						if UseAlternateColorBelowThreshold then
-							local mainAlpha = frame.duration:EvaluateRemainingDuration(MainTextAlphaCurve) --[[@as number]]
-							local alternateAlpha = frame.duration:EvaluateRemainingDuration(AlternateTextAlphaCurve) --[[@as number]]
-
-							counterTextMain:SetAlpha(mainAlpha)
-							counterTextAlternate:SetAlpha(alternateAlpha)
-
-							if FlashBelowThreshold then
-								YarkoCooldowns.SetCounterColor(counterTextAlternate, FlashFlag)
-							else
-								YarkoCooldowns.SetCounterColor(counterTextAlternate, true)
-							end
-						else
-							counterTextMain:SetAlpha(1)
-							counterTextAlternate:SetAlpha(0)
-						end
+					if FlashBelowThreshold then
+						YarkoCooldowns.SetCounterColor(counterTextAlternate, FlashFlag)
 					else
-						counterTextMain:ClearText()
-						counterTextAlternate:ClearText()
+						YarkoCooldowns.SetCounterColor(counterTextAlternate, true)
 					end
 				else
-					counterTextMain:ClearText()
-					counterTextAlternate:ClearText()
-					ActiveCounters[cooldown] = nil
+					counterTextMain:SetAlpha(1)
+					counterTextAlternate:SetAlpha(0)
 				end
 			end
 		end
@@ -608,6 +562,8 @@ function YarkoCooldowns.SetCounterColor(counterText, useAlternate)
 	end
 end
 
+---
+---@param frame Frame
 function YarkoCooldowns.GetParentFrame(frame)
 	local name
 
