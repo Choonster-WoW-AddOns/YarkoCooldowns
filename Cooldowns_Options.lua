@@ -84,7 +84,7 @@ function YarkoCooldowns.OptionsSetup()
 	YarkoCooldowns_FontDropDown.ScrollFrame.ScrollBar.ScrollDownButton:SetScript("OnEnter", YarkoCooldowns.StopCounting)
 	YarkoCooldowns_FontDropDown.ScrollFrame.ScrollBar.ScrollDownButton:SetScript("OnLeave", YarkoCooldowns.StartCounting)
 
-	-- Create invis buttons for scrollbar to hide dropdown
+	-- Create invisible buttons for scrollbar to hide dropdown
 	CreateFrame(
 		"Button",
 		"YarkoCooldowns_UpButton",
@@ -406,7 +406,7 @@ function YarkoCooldowns.FontDropDownUpdate()
 	end
 
 	if #InGameFonts > 15 then
-		-- Show or hide scrollbar invis buttons
+		-- Show or hide scrollbar invisible buttons
 		if offset == 0 then
 			YarkoCooldowns_UpButton:Show()
 		else
@@ -477,16 +477,16 @@ function YarkoCooldowns.SwatchOnLoad(self)
 	self.ColorSwatch.SwatchBg = _G[self.ColorSwatch:GetName() .. "SwatchBg"]
 	self.ColorSwatch.NormalTexture = _G[self.ColorSwatch:GetName() .. "NormalTexture"]
 
-	swatch:SetScript("OnClick", function(self)
+	swatch:SetScript("OnClick", function (self)
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 		YarkoCooldowns.SwatchOnClick(self)
 	end)
 
-	swatch:SetScript("OnEnter", function(self)
+	swatch:SetScript("OnEnter", function (self)
 		self.SwatchBg:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
 	end)
 
-	swatch:SetScript("OnLeave", function(self)
+	swatch:SetScript("OnLeave", function (self)
 		self.SwatchBg:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
 	end)
 
@@ -500,7 +500,7 @@ function YarkoCooldowns.SwatchOnClick(self)
 	local info = {}
 	info.extraInfo = self.NormalTexture
 	info.r, info.g, info.b = info.extraInfo:GetVertexColor()
-	
+
 	info.swatchFunc = YarkoCooldowns.SetColor
 	info.cancelFunc = YarkoCooldowns.CancelColor
 
@@ -617,9 +617,9 @@ end
 ---------------------------------------------------
 function YarkoCooldowns.FilteringButtonOnClick(self)
 	local id = self:GetID()
-	local curval = TempCopy[SortedParentList[id]]
+	local curVal = TempCopy[SortedParentList[id]]
 
-	TempCopy[SortedParentList[id]] = curval == "Y" and "N" or "Y"
+	TempCopy[SortedParentList[id]] = curVal == "Y" and "N" or "Y"
 	YarkoCooldowns.FilteringScrollUpdate()
 end
 

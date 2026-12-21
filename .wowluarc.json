@@ -1,0 +1,57 @@
+{
+    "globals": {
+        "read": [
+            "ActionButton1",
+            "DLAPI",
+            "Bartender4",
+            "YarkoCooldowns_FontDropDownScrollFrameScrollBarScrollDownButton"
+        ],
+        "write": [
+            "YARKOCOOLDOWNS_TITLE",
+            "YARKOCOOLDOWNS_CONFIG_MAINCOLOR",
+            "YARKOCOOLDOWNS_CONFIG_FLASH",
+            "YARKOCOOLDOWNS_CONFIG_FLASH2",
+            "YARKOCOOLDOWNS_CONFIG_ALTERNATE",
+            "YARKOCOOLDOWNS_CONFIG_ALTFLASH",
+            "YARKOCOOLDOWNS_CONFIG_ALTSOLID",
+            "YARKOCOOLDOWNS_CONFIG_FLASHCOLOR",
+            "YARKOCOOLDOWNS_CONFIG_FONTLOCATION",
+            "YARKOCOOLDOWNS_CONFIG_FONTFILE",
+            "YARKOCOOLDOWNS_CONFIG_FONTHEIGHT",
+            "YARKOCOOLDOWNS_CONFIG_SHADOW",
+            "YARKOCOOLDOWNS_CONFIG_OUTLINE",
+            "YARKOCOOLDOWNS_CONFIG_NONE",
+            "YARKOCOOLDOWNS_CONFIG_NORMAL",
+            "YARKOCOOLDOWNS_CONFIG_THICK",
+            "YARKOCOOLDOWNS_CONFIG_TENTHS",
+            "YARKOCOOLDOWNS_CONFIG_BELOWTWO",
+            "YARKOCOOLDOWNS_CONFIG_SECONDS",
+            "YARKOCOOLDOWNS_CONFIG_SECONDS2",
+            "YARKOCOOLDOWNS_CONFIG_MINIMUM",
+            "YARKOCOOLDOWNS_CONFIG_MINIMUM2",
+            "YARKOCOOLDOWNS_CONFIG_SIZE",
+            "YARKOCOOLDOWNS_CONFIG_SIZE2",
+            "YARKOCOOLDOWNS_CONFIG_TAB1",
+            "YARKOCOOLDOWNS_CONFIG_TAB2",
+            "YARKOCOOLDOWNS_CONFIG_LIST",
+            "YARKOCOOLDOWNS_CONFIG_REMOVE",
+            "YARKOCOOLDOWNS_CONFIG_UNSELECTED",
+            "YARKOCOOLDOWNS_CONFIG_FONTLOCATION_INFO",
+            "YARKOCOOLDOWNS_CONFIG_FONTFILE_INFO",
+            "YARKOCOOLDOWNS_CONFIG_LIST_INFO",
+            "YARKOCOOLDOWNS_CONFIG_SIZE_INFO",
+            "YarkoCooldowns",
+            "YarkoCooldowns_OptionsPanel",
+            "YarkoCooldowns_FontDropDown",
+            "YarkoCooldowns_UpButton",
+            "YarkoCooldowns_DownButton"
+        ]
+    },
+    "completion": {
+        "callSnippets": false
+    },
+    "framexml": true,
+    "flavors": [
+        "retail"
+    ]
+}

@@ -40,10 +40,11 @@ YARKOCOOLDOWNS_CONFIG_LIST_INFO = "This list contains the names of all frames th
 	..
 	"placing cooldown text. More entries are added as new cooldowns are used. Uncheck list entries to keep Cooldowns from placing text on objects in those frames.\n\n"
 	..
-	"Using the buttons below the list removes entries from the list essentially forcing Cooldowns to rerecognize frames for the "
+	"Using the buttons below the list removes entries from the list essentially forcing Cooldowns to re-recognize frames for the "
 	..
 	"placement of cooldown text. These buttons are useful to make Cooldowns forget about frames you may no longer be "
 	..
 	"using such as when switching or abandoning addons. Removing entries means that cooldown text will appear on those frames again."
 
-YARKOCOOLDOWNS_CONFIG_SIZE_INFO = "Standard action button: 36\nStandard player buff: 30\nStandard target frame debuff: 17"
+YARKOCOOLDOWNS_CONFIG_SIZE_INFO =
+"Standard action button: 36\nStandard player buff: 30\nStandard target frame debuff: 17"

@@ -1,0 +1,43 @@
+{
+  "cSpell.words": [
+    "ALTFLASH",
+    "ALTSOLID",
+    "ARIALN",
+    "BELOWTWO",
+    "canaccessvalue",
+    "cooldown",
+    "Cooldowns",
+    "debuff",
+    "debugprint",
+    "DLAPI",
+    "filtername",
+    "FLASHCOLOR",
+    "FONTFILE",
+    "FONTHEIGHT",
+    "FONTLOCATION",
+    "framexml",
+    "FRIZQT",
+    "hooksecurefunc",
+    "issecretvalue",
+    "MAINCOLOR",
+    "MAINMENU",
+    "pkgmeta",
+    "PVPUI",
+    "significand",
+    "SKURRI",
+    "SOUNDKIT",
+    "subzone",
+    "THICKOUTLINE",
+    "tinsert",
+    "tostringall",
+    "UIDROPDOWNMENU",
+    "Yarko",
+    "YARKOCOOLDOWNS"
+  ],
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[lua]": {
+    "editor.defaultFormatter": "CppCXY.emmylua-codestyle"
+  },
+  "emmylua.lint.spellCheck": false
+}

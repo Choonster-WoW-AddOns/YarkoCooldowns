@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "CppCXY.emmylua-codestyle",
+    "esbenp.prettier-vscode",
+    "stanzilla.vscode-wow-toc",
+    "TradeSkillMaster.wowlua-ls"
+  ]
+}

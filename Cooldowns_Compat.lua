@@ -22,7 +22,7 @@ function YarkoCooldowns.DisableCooldownsForDefaultUIAndAddOns()
 		-- Delay until the next frame to allow AdventuresRewardsFollowerMixin to be created
 		-- The follower frames are created on-demand from a frame pool, so we hook the mixin functions before the frames are created.
 
-		C_Timer.After(0, function()
+		C_Timer.After(0, function ()
 			local function AdventuresRewardsFollowerMixin_DisableCooldownCount(self)
 				self.noCooldownCount = true
 			end
@@ -61,16 +61,16 @@ function YarkoCooldowns.DisableCooldownsForDefaultUIAndAddOns()
 		-- ProfessionsFrame is created statically, so we apply the changes directly to the Path ProgressBar frame.
 		-- Profession Trait Buttons are created on-demand, so we listen to the TalentButtonAcquired callback.
 
-		C_Timer.After(0, function()
+		C_Timer.After(0, function ()
 			ProfessionsFrame.SpecPage.DetailedView.Path.ProgressBar.noCooldownCount = true
 
 			ProfessionsFrame.SpecPage:RegisterCallback(TalentFrameBaseMixin.Event.TalentButtonAcquired,
-				function(_, talentButton)
+				function (_, talentButton)
 					talentButton.ProgressBar.noCooldownCount = true
 				end)
 
 			ProfessionsFrame.SpecPage:RegisterCallback(TalentFrameBaseMixin.Event.TalentButtonReleased,
-				function(_, talentButton)
+				function (_, talentButton)
 					talentButton.ProgressBar.noCooldownCount = nil
 				end)
 

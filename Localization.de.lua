@@ -1,3 +1,5 @@
+-- cSpell:disable
+
 -- Thanks to zreptil and Darkwing151 on Curse
 
 -- German
@@ -31,7 +33,8 @@ if GetLocale() == "deDE" then
 	YARKOCOOLDOWNS_CONFIG_REMOVE = "Entfernen: Alle"
 	YARKOCOOLDOWNS_CONFIG_UNSELECTED = "Entfernen: Unmarkiert"
 
-	YARKOCOOLDOWNS_CONFIG_FONTLOCATION_INFO = "Ordner  innerhalb des WoW Dateisystems, wo die Fonts plaziert sind. Benutze \"Fonts\" "
+	YARKOCOOLDOWNS_CONFIG_FONTLOCATION_INFO =
+		"Ordner  innerhalb des WoW Dateisystems, wo die Fonts plaziert sind. Benutze \"Fonts\" "
 		..
 		"f\195\188r Standard In-Game Fonts wie FRIZQT__.TTF. Um eine Datei in einem Addon Unterordner auszuw\195\164hlen, gib an: "
 		..
@@ -39,7 +42,8 @@ if GetLocale() == "deDE" then
 
 	YARKOCOOLDOWNS_CONFIG_FONTFILE_INFO = "Name der Font Datei, wie \"FRIZQT__.TTF\" oder \"ARIALN.TTF\""
 
-	YARKOCOOLDOWNS_CONFIG_LIST_INFO = "Diese Liste zeigt erkannte Cooldown Frames auf denen ein Cooldowntext platziert wird, durch "
+	YARKOCOOLDOWNS_CONFIG_LIST_INFO =
+		"Diese Liste zeigt erkannte Cooldown Frames auf denen ein Cooldowntext platziert wird, durch "
 		..
 		"demarkieren wird der Cooldowntext bei diesem Frame versteckt. Diese Liste erweitert sich automatisch.\n\nBenutzen der unteren "
 		..
@@ -47,5 +51,6 @@ if GetLocale() == "deDE" then
 		..
 		"Entfernte Eintr\195\164ge werden wieder mit Cooldowntext dargestellt."
 
-	YARKOCOOLDOWNS_CONFIG_SIZE_INFO = "Standard action button: 36\nStandard player buff: 30\nStandard target frame debuff: 17"
+	YARKOCOOLDOWNS_CONFIG_SIZE_INFO =
+	"Standard action button: 36\nStandard player buff: 30\nStandard target frame debuff: 17"
 end

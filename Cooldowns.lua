@@ -14,38 +14,11 @@ YarkoCooldowns = {}
 --- @field displayedParentWidthWarning boolean?
 --- @field displayedParentAlphaWarning boolean?
 
---- @class Cooldown
---- @field GetParent fun(): Frame -- Assume that Cooldown objects always have a parent
---- @field noCooldownCount boolean?
-
 --- @class CooldownParentFrame : Frame
 --- @field action number?
 --- @field spellID number?
 --- @field chargeCooldown? Cooldown
 --- @field lossOfControlCooldown? Cooldown
-
--- TODO: Remove these definitions when the WoW API extension is updated for 12.0.5
-
---- @class LuaDurationObject
---- @field FormatRemainingDuration fun(self: LuaDurationObject, formatter: NumericRuleFormatter): string
-
---- @class NumericRuleFormatBreakpoint
---- @field threshold	number	Minimum input value that this rule applies to.
---- @field step	number?	If specified, the input value is rounded to multiples of this step before processing.
---- @field rounding	Enum.NumericRuleFormatRounding?	Default: Nearest. If specified, the rounding mode to apply to the step.
---- @field min	number?	If specified, clamps the input value to this value if lesser after rounding.
---- @field max	number?	If specified, clamps the input value to this value if greater after rounding.
---- @field format	string	The format string to apply at this threshold. If no components are specified, this can include at-most one numeric format specifier - else, should contain an equal number of format specifiers to elements in the components array.
---- @field components	NumericRuleFormatComponent[]?	Vector of component descriptions for this rule.
-
---- @class NumericRuleFormatComponent
---- @field div	number?	If specified, divide the value by this amount and use the resulting quotient. This is applied before modulo division.
---- @field mod	number?	If specified, divide the value by this amount and use the resulting remainder. This is applied after quotient division.
---- @field step	number?	If specified, round the value to multiples of this step. This is applied after all division.
---- @field rounding	Enum.NumericRuleFormatRounding?	Default: Nearest. If specified, rounding mode to apply to the step.
-
---- @class NumericRuleFormatter
---- @field SetBreakpoints fun(self: NumericRuleFormatter, breakpoints: NumericRuleFormatBreakpoint[])
 
 if false then
 	--- @enum Enum.NumericRuleFormatRounding
@@ -56,11 +29,11 @@ if false then
 	}
 
 	--- DebugLog API
-	DLAPI = {
+	DLAPI = { ---@diagnostic disable-line: create-global
 		---
 		---@param addonName string
 		---@param ... string
-		DebugLog = function(addonName, ...) end
+		DebugLog = function (addonName, ...) end
 	}
 end
 --@end-debug@
@@ -164,7 +137,6 @@ end
 function YarkoCooldowns.OnLoad(self)
 	self:RegisterEvent("ADDON_LOADED")
 	self:RegisterEvent("PLAYER_LOGIN")
-	-- self:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN")
 end
 
 function YarkoCooldowns.OnEvent(_, event, ...)
@@ -194,27 +166,6 @@ function YarkoCooldowns.OnEvent(_, event, ...)
 
 		return
 	end
-
-	-- TODO: Is this needed? default UI should apply its own cooldowns
-	-- if event == "ACTIONBAR_UPDATE_COOLDOWN" then
-	-- 	for _, button in ipairs(ActionBarButtonEventsFrame.frames) do
-	-- 		if button.cooldown:IsVisible() then
-	-- 			local start, duration
-	-- 			local cooldownInfo
-
-	-- 			if button.spellID then
-	-- 				cooldownInfo = C_Spell.GetSpellCooldown(button.spellID)
-	-- 			else
-	-- 				cooldownInfo = C_ActionBar.GetActionCooldown(button.action)
-	-- 			end
-
-	-- 			if start > 0 then
-	-- 				YarkoCooldowns.StartCooldown(button.cooldown, start, duration,
-	-- 					(duration > 0 and duration < 1 and 0) or 1)
-	-- 			end
-	-- 		end
-	-- 	end
-	-- end
 end
 
 function YarkoCooldowns.UpdateCooldownFormatterOptions()
@@ -299,13 +250,13 @@ function YarkoCooldowns.CacheOptions()
 	if UseAlternateColorBelowThreshold then
 		-- When the remaining duration is <= FlashSeconds, hide the main text and show the alternate text
 		MainTextAlphaCurve:SetPoints({
-			{ x = 0,                                              y = 0 },
-			{ x = YarkoCooldowns_SavedVars.FlashSeconds + 0.0001, y = 1 }
+			CreateVector2D(0, 0),
+			CreateVector2D(YarkoCooldowns_SavedVars.FlashSeconds + 0.0001, 1),
 		})
 
 		AlternateTextAlphaCurve:SetPoints({
-			{ x = 0,                                              y = 1 },
-			{ x = YarkoCooldowns_SavedVars.FlashSeconds + 0.0001, y = 0 }
+			CreateVector2D(0, 1),
+			CreateVector2D(YarkoCooldowns_SavedVars.FlashSeconds + 0.0001, 0),
 		})
 	else
 		MainTextAlphaCurve:ClearPoints()
@@ -412,9 +363,9 @@ function YarkoCooldowns.StartCooldown(self --[[, start, duration, modRate, enabl
 
 			frame:SetFrameLevel(self:GetFrameLevel() + 5)
 
-			self:HookScript("OnShow", function(_) YarkoCooldowns.CooldownFrames[self]:Show() end)
-			self:HookScript("OnHide", function(_) YarkoCooldowns.CooldownFrames[self]:Hide() end)
-			self:HookScript("OnCooldownDone", function(_) YarkoCooldowns.ClearCooldown(self) end)
+			self:HookScript("OnShow", function (_) YarkoCooldowns.CooldownFrames[self]:Show() end)
+			self:HookScript("OnHide", function (_) YarkoCooldowns.CooldownFrames[self]:Hide() end)
+			self:HookScript("OnCooldownDone", function (_) YarkoCooldowns.ClearCooldown(self) end)
 
 			YarkoCooldowns.UpdateFont(frame)
 			frame:Show()
@@ -466,10 +417,10 @@ function YarkoCooldowns.OnUpdate(_, elapsed)
 
 				if --[[ timeLeft > 0 and frame.enable > 0]] true then
 					local parent = cooldown:GetParent()
-					local parentframe = frame.filtername
+					local parentFrame = frame.filtername
 
-					if parentframe and not YarkoCooldowns_SavedVars.ParentFrames[parentframe] then
-						YarkoCooldowns_SavedVars.ParentFrames[parentframe] = "Y"
+					if parentFrame and not YarkoCooldowns_SavedVars.ParentFrames[parentFrame] then
+						YarkoCooldowns_SavedVars.ParentFrames[parentFrame] = "Y"
 					end
 
 					local parentWidth = parent:GetWidth()
@@ -479,7 +430,7 @@ function YarkoCooldowns.OnUpdate(_, elapsed)
 							or YarkoCooldowns.Round(parentWidth) * parent:GetEffectiveScale() / UIParent:GetScale() >= YarkoCooldowns_SavedVars.Size)
 						and not cooldown.noCooldownCount
 						and cooldown:IsVisible() and (not canaccessvalue(parentAlpha) or parentAlpha > 0) -- If the parent button's alpha is secret, ignore the alpha check
-						and (not parentframe or YarkoCooldowns_SavedVars.ParentFrames[parentframe] ~= "N")
+						and (not parentFrame or YarkoCooldowns_SavedVars.ParentFrames[parentFrame] ~= "N")
 					then
 						--@alpha@
 						if not frame.displayedParentWidthWarning and not canaccessvalue(parentWidth) then
@@ -580,8 +531,8 @@ function YarkoCooldowns.OnUpdate(_, elapsed)
 						-- end
 
 						if UseAlternateColorBelowThreshold then
-							local mainAlpha = frame.duration:EvaluateRemainingDuration(MainTextAlphaCurve)
-							local alternateAlpha = frame.duration:EvaluateRemainingDuration(AlternateTextAlphaCurve)
+							local mainAlpha = frame.duration:EvaluateRemainingDuration(MainTextAlphaCurve) --[[@as number]]
+							local alternateAlpha = frame.duration:EvaluateRemainingDuration(AlternateTextAlphaCurve) --[[@as number]]
 
 							counterTextMain:SetAlpha(mainAlpha)
 							counterTextAlternate:SetAlpha(alternateAlpha)
@@ -610,32 +561,6 @@ function YarkoCooldowns.OnUpdate(_, elapsed)
 		TimeSinceLastUpdate = 0
 	end
 end
-
--- function YarkoCooldowns.TrimZeros(inStr)
--- 	local outStr = ""
--- 	local str = ""
-
--- 	for i = 1, #inStr do
--- 		if inStr:sub(i, i) ~= "0" then
--- 			str = inStr:sub(i)
--- 			break
--- 		end
--- 	end
-
--- 	for i = #str, 1, -1 do
--- 		if str:sub(i, i) == "." then
--- 			outStr = str:sub(1, i - 1)
--- 			break
--- 		end
-
--- 		if str:sub(i, i) ~= "0" then
--- 			outStr = str:sub(1, i)
--- 			break
--- 		end
--- 	end
-
--- 	return outStr
--- end
 
 ---
 --- @param cooldownFrame YarkoCooldownsCounter
