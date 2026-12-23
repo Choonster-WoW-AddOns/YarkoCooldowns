@@ -1,3 +1,12 @@
+## 4.8
+
+- Use `CreateVector2D` in `Curve:SetPoints`
+- Use `DurationTextBinding` to automatically update cooldown text
+- Move scale, visibility, alpha and parent frame checks from `OnUpdate` to `StartCooldown`
+- Remove `Cooldown:HookScript` calls to avoid secret aspect errors
+- Remove commented-out code
+- Remove unused counter frame fields
+
 ## 4.7
 
 - Update to support secret restrictions added in 12.0.0
